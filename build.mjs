@@ -115,7 +115,32 @@ function attrRows(attributes) {
   }).join("\n");
 }
 
-function tagPage(t) {
+function catAnchor(cat) {
+  return cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function relatedTagsSection(t, tags) {
+  const siblings = tags.filter((x) => x.category === t.category && x.slug !== t.slug)
+    .sort((a, b) => a.display.localeCompare(b.display));
+  if (!siblings.length) return "";
+  const shown = siblings.slice(0, 8);
+  const items = shown.map((x) => `          <li><a href="${x.slug}.html">`
+    + `<code>&lt;${esc(x.display)}&gt;</code></a></li>`).join("\n");
+  const seeAll = shown.length < siblings.length
+    ? `\n        <p><a href="./#${catAnchor(t.category)}">See all `
+      + `${siblings.length + 1} tags in ${esc(t.category)} →</a></p>`
+    : "";
+  return `
+      <section aria-labelledby="related-tags-h">
+        <h2 id="related-tags-h">Related tags</h2>
+        <p>Other elements in <strong>${esc(t.category)}</strong>:</p>
+        <ul>
+${items}
+        </ul>${seeAll}
+      </section>`;
+}
+
+function tagPage(t, tags) {
   const disp = t.display;
   const name = `&lt;${esc(disp)}&gt;`;
   const desc = `The HTML <${disp}> element: ${t.summary} When to use it, when to `
@@ -209,6 +234,7 @@ ${primaryNav("../", "")}
         <p>${esc(t.avoid)}</p>
       </section>
 ${attrsSection}${exampleSection}
+${relatedTagsSection(t, tags)}
 
       <section aria-labelledby="refs-h">
         <h2 id="refs-h">Authoritative references</h2>
@@ -229,7 +255,7 @@ function gridMarkup(tags, hrefPrefix, headingLevel) {
   const h = `h${headingLevel}`;
   const out = [];
   for (const cat of CATEGORY_ORDER) {
-    out.push(`        <${h}>${esc(cat)}</${h}>`);
+    out.push(`        <${h} id="${catAnchor(cat)}">${esc(cat)}</${h}>`);
     out.push("        <ul>");
     for (const t of tags.filter((x) => x.category === cat)) {
       out.push(`          <li><a href="${hrefPrefix}${t.slug}.html">`
@@ -390,7 +416,7 @@ function main() {
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, "tags"), { recursive: true });
   cpSync(join(ROOT, "static"), DIST, { recursive: true });
-  for (const t of tags) writeFileSync(join(DIST, "tags", `${t.slug}.html`), tagPage(t));
+  for (const t of tags) writeFileSync(join(DIST, "tags", `${t.slug}.html`), tagPage(t, tags));
   writeFileSync(join(DIST, "tags", "index.html"), explorerPage(tags));
   writeFileSync(join(DIST, "cheatsheet.html"), cheatsheetPage(tags));
   writeFileSync(join(DIST, "sitemap.xml"), sitemap(tags));

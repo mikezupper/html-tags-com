@@ -76,6 +76,12 @@
 
     & article > p { max-inline-size: 65ch; color: var(--muted); text-wrap: pretty; }
 
+    & article > figure {
+      margin-block-end: calc(var(--space) * 1.5);
+      & img { inline-size: 100%; block-size: auto; border-radius: 16px; display: block; }
+      & figcaption { color: var(--muted); font-size: 0.85em; margin-block-start: 0.5em; }
+    }
+
     /* The schedule table */
     & table {
       inline-size: 100%;

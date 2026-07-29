@@ -19,6 +19,8 @@
     "eventStatus": "https://schema.org/EventScheduled",
     "location": { "@type": "Place", "name": "Document Hall",
       "address": { "@type": "PostalAddress", "addressLocality": "Rotterdam", "addressCountry": "NL" } },
+    "organizer": { "@type": "Organization", "name": "MarkupConf",
+      "url": "https://html-tags.com/examples/conference-schedule.html" },
     "performer": [
       { "@type": "Person", "name": "Reina Voss" },
       { "@type": "Person", "name": "Tomas Adegbite" }
@@ -64,6 +66,14 @@
         <h1>Schedule — <time datetime="2026-10-08">October 8, 2026</time></h1>
         <p>Two tracks, one hall, no slides with more than six words.</p>
       </header>
+
+      <figure>
+        <img src="../media/conference-schedule-poster.jpg"
+          alt="MarkupConf 2026 poster: Document Hall, Rotterdam NL, October 8, 2026"
+          width="1200" height="630" loading="lazy" decoding="async">
+        <figcaption>The event poster — also the <code>image</code> referenced in this
+        page's <code>Event</code> structured data.</figcaption>
+      </figure>
 
       <p>The schedule is a genuinely two-dimensional dataset, so it is a
       <code>&lt;table&gt;</code>. Every data cell names its governing headers with the
