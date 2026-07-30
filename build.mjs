@@ -63,8 +63,8 @@ function primaryNav(prefix, current) {
   const items = [
     ["All tags", `${prefix}tags/`, "tags"],
     ["Examples", `${prefix}examples/`, "examples"],
-    ["Field guide", `${prefix}field-guide.html`, "field-guide"],
-    ["Cheat sheet", `${prefix}cheatsheet.html`, "cheatsheet"],
+    ["Field guide", `${prefix}field-guide`, "field-guide"],
+    ["Cheat sheet", `${prefix}cheatsheet`, "cheatsheet"],
     ["GitHub", REPO, "github"],
   ];
   const lis = items.map(([label, href, key]) => {
@@ -124,7 +124,7 @@ function relatedTagsSection(t, tags) {
     .sort((a, b) => a.display.localeCompare(b.display));
   if (!siblings.length) return "";
   const shown = siblings.slice(0, 8);
-  const items = shown.map((x) => `          <li><a href="${x.slug}.html">`
+  const items = shown.map((x) => `          <li><a href="${x.slug}">`
     + `<code>&lt;${esc(x.display)}&gt;</code></a></li>`).join("\n");
   const seeAll = shown.length < siblings.length
     ? `\n        <p><a href="./#${catAnchor(t.category)}">See all `
@@ -145,7 +145,7 @@ function tagPage(t, tags) {
   const name = `&lt;${esc(disp)}&gt;`;
   const desc = `The HTML <${disp}> element: ${t.summary} When to use it, when to `
     + "avoid it, key attributes, a live example, and authoritative references.";
-  const canonical = `${BASE}/tags/${t.slug}.html`;
+  const canonical = `${BASE}/tags/${t.slug}`;
   const jsonld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -193,7 +193,7 @@ ${t.snippet}
 
   let exampleLink = "";
   if (t.example) {
-    const href = t.example === "field-guide.html" ? "../field-guide.html" : `../examples/${t.example}`;
+    const href = t.example === "field-guide.html" ? "../field-guide" : `../examples/${t.example.replace(/\.html$/, "")}`;
     exampleLink = `\n          <li><a href="${href}">See it used in context in `
       + `${EXAMPLE_TITLES[t.example]}</a></li>`;
   }
@@ -258,7 +258,7 @@ function gridMarkup(tags, hrefPrefix, headingLevel) {
     out.push(`        <${h} id="${catAnchor(cat)}">${esc(cat)}</${h}>`);
     out.push("        <ul>");
     for (const t of tags.filter((x) => x.category === cat)) {
-      out.push(`          <li><a href="${hrefPrefix}${t.slug}.html">`
+      out.push(`          <li><a href="${hrefPrefix}${t.slug}">`
         + `<code>&lt;${esc(t.display)}&gt;</code></a></li>`);
     }
     out.push("        </ul>");
@@ -316,7 +316,7 @@ function cheatsheetPage(tags) {
   for (const cat of CATEGORY_ORDER) {
     rows.push(`      <section>\n        <h2>${esc(cat)}</h2>\n        <dl>`);
     for (const t of tags.filter((x) => x.category === cat)) {
-      rows.push(`          <dt><a href="tags/${t.slug}.html">`
+      rows.push(`          <dt><a href="tags/${t.slug}">`
         + `<code>&lt;${esc(t.display)}&gt;</code></a></dt>`);
       rows.push(`          <dd>${esc(t.summary)}</dd>`);
     }
@@ -324,7 +324,7 @@ function cheatsheetPage(tags) {
   }
   return `${pageHead("HTML tags cheat sheet — every element on one page · HTML Tags",
     `A printable one-page reference: all ${tags.length} living HTML elements with a one-line summary of what each is for.`,
-    `${BASE}/cheatsheet.html`, "styles/cheatsheet.css")}
+    `${BASE}/cheatsheet`, "styles/cheatsheet.css")}
 <body>
   <a href="#main">Skip to main content</a>
   <header>
@@ -357,12 +357,12 @@ ${SITE_FOOTER}
 }
 
 function sitemap(tags) {
-  const urls = [`${BASE}/`, `${BASE}/tags/`, `${BASE}/cheatsheet.html`, `${BASE}/field-guide.html`,
+  const urls = [`${BASE}/`, `${BASE}/tags/`, `${BASE}/cheatsheet`, `${BASE}/field-guide`,
     `${BASE}/examples/`];
   const examples = readdirSync(join(ROOT, "static", "examples"))
     .filter((f) => f.endsWith(".html") && f !== "index.html").sort();
-  urls.push(...examples.map((f) => `${BASE}/examples/${f}`));
-  urls.push(...tags.map((t) => `${BASE}/tags/${t.slug}.html`));
+  urls.push(...examples.map((f) => `${BASE}/examples/${f.replace(/\.html$/, "")}`));
+  urls.push(...tags.map((t) => `${BASE}/tags/${t.slug}`));
   const entries = urls.map(
     (u) => `  <url><loc>${u}</loc><lastmod>${LAST_VERIFIED}</lastmod></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
