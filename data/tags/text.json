@@ -286,7 +286,7 @@
     "avoid": "Not a substitute for CSS overflow-wrap on general prose.",
     "attributes": [],
     "baseline": "widely", "example": "field-guide.html",
-    "snippet": "<p><code>https://html-tags.com/<wbr>tags/<wbr>wbr.html</code></p>", "render": true,
+    "snippet": "<p><code>https://html-tags.com/<wbr>tags/<wbr>wbr</code></p>", "render": true,
     "mdn": "wbr", "spec": "https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-wbr-element"
   }
 ]

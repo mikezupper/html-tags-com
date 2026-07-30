@@ -46,7 +46,7 @@
     "avoid": "Don't preload what you don't use — unused hints waste bandwidth and get flagged by devtools.",
     "attributes": ["rel — relationship (canonical, stylesheet, icon, alternate, preconnect…)", "href — target URL", "hreflang — language of the target"],
     "baseline": "widely", "example": null,
-    "snippet": "<link rel='canonical' href='https://html-tags.com/tags/link.html'>", "render": false,
+    "snippet": "<link rel='canonical' href='https://html-tags.com/tags/link'>", "render": false,
     "mdn": "link", "spec": "https://html.spec.whatwg.org/multipage/semantics.html#the-link-element"
   },
   {
