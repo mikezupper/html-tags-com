@@ -11,17 +11,43 @@
   <script type="application/ld+json">
   { "@context": "https://schema.org", "@type": "Recipe",
     "name": "Overnight Rye Bread",
+    "description": "A four-ingredient overnight rye bread: 15 minutes of work, 12 hours of patience. Demonstrates time durations, data values, and structured recipe markup.",
+    "image": [
+      "https://html-tags.com/media/recipe-rye-bread-16x9.png",
+      "https://html-tags.com/media/recipe-rye-bread-4x3.png",
+      "https://html-tags.com/media/recipe-rye-bread-1x1.png"
+    ],
     "author": { "@type": "Person", "name": "Field Guide Kitchen" },
     "datePublished": "2026-07-23",
     "prepTime": "PT15M", "cookTime": "PT45M", "totalTime": "PT13H",
     "recipeYield": "1 loaf (12 slices)",
+    "recipeCategory": "Bread",
+    "recipeCuisine": "Scandinavian",
+    "keywords": "rye bread, overnight bread, no-knead bread, yeast bread",
     "recipeIngredient": [
       "400 g rye flour", "100 g wheat flour", "10 g salt", "5 g instant yeast", "450 ml water"
     ],
     "recipeInstructions": [
-      { "@type": "HowToStep", "text": "Mix all dry ingredients, add water, stir into a shaggy dough." },
-      { "@type": "HowToStep", "text": "Cover and rest at room temperature for 12 hours." },
-      { "@type": "HowToStep", "text": "Shape, proof 30 minutes, bake at 230 °C for 45 minutes." }
+      { "@type": "HowToStep", "name": "Mix the dough",
+        "text": "Whisk the flours, salt, and yeast in a large bowl. Add the water and stir with a spoon for two minutes until no dry patches remain.",
+        "url": "https://html-tags.com/examples/recipe.html#step-1",
+        "image": "https://html-tags.com/media/recipe-rye-bread-4x3.png" },
+      { "@type": "HowToStep", "name": "Rest overnight",
+        "text": "Cover the bowl and leave it at room temperature for 12 hours — overnight is perfect.",
+        "url": "https://html-tags.com/examples/recipe.html#step-2",
+        "image": "https://html-tags.com/media/recipe-rye-bread-4x3.png" },
+      { "@type": "HowToStep", "name": "Shape and proof",
+        "text": "Scrape the dough into a greased loaf pan, smooth the top with a wet hand, and proof for 30 minutes while the oven heats to 230 °C.",
+        "url": "https://html-tags.com/examples/recipe.html#step-3",
+        "image": "https://html-tags.com/media/recipe-rye-bread-4x3.png" },
+      { "@type": "HowToStep", "name": "Bake",
+        "text": "Bake for 45 minutes. The loaf is done when the internal temperature reads 96 °C.",
+        "url": "https://html-tags.com/examples/recipe.html#step-4",
+        "image": "https://html-tags.com/media/recipe-rye-bread-4x3.png" },
+      { "@type": "HowToStep", "name": "Cool before slicing",
+        "text": "Cool completely — at least two hours — before slicing. Warm rye gums the knife.",
+        "url": "https://html-tags.com/examples/recipe.html#step-5",
+        "image": "https://html-tags.com/media/recipe-rye-bread-4x3.png" }
     ],
     "nutrition": { "@type": "NutritionInformation", "calories": "180 calories", "servingSize": "1 slice" } }
   </script>
@@ -83,24 +109,24 @@
       <section aria-labelledby="method-h">
         <h2 id="method-h">Method</h2>
         <ol>
-          <li>Whisk the flours, salt, and yeast in a large bowl. Add the water and
+          <li id="step-1">Whisk the flours, salt, and yeast in a large bowl. Add the water and
           stir with a spoon for <time datetime="PT2M">two minutes</time> until no dry
           patches remain.</li>
-          <li>Cover the bowl and leave it at room temperature for
+          <li id="step-2">Cover the bowl and leave it at room temperature for
           <time datetime="PT12H">12 hours</time> — overnight is perfect.</li>
-          <li>Scrape the dough into a greased loaf pan, smooth the top with a wet
+          <li id="step-3">Scrape the dough into a greased loaf pan, smooth the top with a wet
           hand, and proof for <time datetime="PT30M">30 minutes</time> while the oven
           heats to <data value="230">230 °C</data>.</li>
-          <li>Bake for <time datetime="PT45M">45 minutes</time>. The loaf is done when
+          <li id="step-4">Bake for <time datetime="PT45M">45 minutes</time>. The loaf is done when
           the internal temperature reads <data value="96">96 °C</data>.</li>
-          <li>Cool completely — at least <time datetime="PT2H">two hours</time> —
+          <li id="step-5">Cool completely — at least <time datetime="PT2H">two hours</time> —
           before slicing. <em>Warm rye gums the knife.</em></li>
         </ol>
       </section>
 
       <figure>
-        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='120'%3E%3Crect%20width='200'%20height='120'%20fill='%23f0e6d2'/%3E%3Cellipse%20cx='100'%20cy='70'%20rx='70'%20ry='35'%20fill='%238a5a2b'/%3E%3C/svg%3E"
-          alt="A dark, domed rye loaf on a pale board" width="200" height="120"
+        <img src="../media/recipe-rye-bread-4x3.png"
+          alt="A dark, domed rye loaf on a pale board" width="600" height="450"
           loading="lazy" decoding="async">
         <figcaption>The crumb should be dense but moist, never gummy.</figcaption>
       </figure>

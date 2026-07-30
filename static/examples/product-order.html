@@ -44,12 +44,23 @@
         instead of JSON-LD — the attribute-level way to say the same thing.</p>
       </header>
 
+      <figure>
+        <img itemprop="image" src="../media/product-order-field-guide-print.png"
+          alt="A green clothbound copy of The Field Guide, print edition, with a gold-foil title and ribbon bookmark"
+          width="600" height="450" loading="lazy" decoding="async">
+        <figcaption>Clothbound, gold-foil title, sewn binding.</figcaption>
+      </figure>
+
       <dl>
         <dt>SKU</dt>
         <dd><data itemprop="sku" value="FG-PRINT-2026">FG‑PRINT‑2026</data></dd>
+        <dt>Publisher</dt>
+        <dd itemprop="brand" itemscope itemtype="https://schema.org/Brand">
+          <span itemprop="name">html-tags.com Field Guide Press</span>
+        </dd>
         <dt>Price</dt>
         <dd itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-          <data itemprop="price" value="29.00">$29.00</data>
+          $<span itemprop="price">29.00</span>
           <meta itemprop="priceCurrency" content="USD">
           <link itemprop="availability" href="https://schema.org/InStock">
           — in stock
@@ -149,10 +160,13 @@
           <li><a href="../tags/dl.html"><code>&lt;dl&gt;</code></a></li>
           <li><a href="../tags/dt.html"><code>&lt;dt&gt;</code></a></li>
           <li><a href="../tags/fieldset.html"><code>&lt;fieldset&gt;</code></a></li>
+          <li><a href="../tags/figcaption.html"><code>&lt;figcaption&gt;</code></a></li>
+          <li><a href="../tags/figure.html"><code>&lt;figure&gt;</code></a></li>
           <li><a href="../tags/footer.html"><code>&lt;footer&gt;</code></a></li>
           <li><a href="../tags/form.html"><code>&lt;form&gt;</code></a></li>
           <li><a href="../tags/h1-h6.html"><code>&lt;h1–h6&gt;</code></a></li>
           <li><a href="../tags/header.html"><code>&lt;header&gt;</code></a></li>
+          <li><a href="../tags/img.html"><code>&lt;img&gt;</code></a></li>
           <li><a href="../tags/input.html"><code>&lt;input&gt;</code></a></li>
           <li><a href="../tags/label.html"><code>&lt;label&gt;</code></a></li>
           <li><a href="../tags/legend.html"><code>&lt;legend&gt;</code></a></li>
@@ -167,6 +181,7 @@
           <li><a href="../tags/progress.html"><code>&lt;progress&gt;</code></a></li>
           <li><a href="../tags/select.html"><code>&lt;select&gt;</code></a></li>
           <li><a href="../tags/small.html"><code>&lt;small&gt;</code></a></li>
+          <li><a href="../tags/span.html"><code>&lt;span&gt;</code></a></li>
           <li><a href="../tags/strong.html"><code>&lt;strong&gt;</code></a></li>
         </ul>
       </section>
