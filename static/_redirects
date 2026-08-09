@@ -1,3 +1,4 @@
-https://www.html-tags.com/* https://html-tags.com/:splat 301
+# www -> apex is a Cloudflare Redirect Rule, not a line here: _redirects matches
+# paths only, so a rule with a hostname in the source silently never fires.
 /demo /field-guide 301
 /demo.html /field-guide 301
