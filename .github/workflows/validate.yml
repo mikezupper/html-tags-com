@@ -19,7 +19,12 @@ jobs:
         ports:
           - 8888:8888
     steps:
+      # Full history: sitemap <lastmod> comes from each page's last commit date, and
+      # the default depth-1 clone cannot see them, so CI would build a sitemap
+      # unlike the deployed one.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:

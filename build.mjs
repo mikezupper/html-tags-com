@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync, readdirSync } f
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, "dist");
@@ -47,12 +48,81 @@ const EXAMPLE_TITLES = {
   "release-notes.html": "the release notes example",
 };
 
+// Which data file each tag came from, so a tag page's lastmod tracks its own source.
+const tagSource = new Map();
+
 function loadTags() {
-  const tags = DATA_FILES.flatMap((name) =>
-    JSON.parse(readFileSync(join(ROOT, "data", "tags", `${name}.json`), "utf8")));
+  const tags = DATA_FILES.flatMap((name) => {
+    const rel = `data/tags/${name}.json`;
+    const group = JSON.parse(readFileSync(join(ROOT, rel), "utf8"));
+    for (const t of group) tagSource.set(t.slug, rel);
+    return group;
+  });
   const order = new Map(CATEGORY_ORDER.map((c, i) => [c, i]));
   tags.sort((a, b) => order.get(a.category) - order.get(b.category));
   return tags;
+}
+
+// Sitemap <lastmod> and JSON-LD dateModified come from the last commit that touched
+// a page's own sources, so a date moves only when that page actually changed. The
+// two easy alternatives are both lies Google learns to ignore: a frozen sitewide
+// date claims nothing changed on pages that did, and stamping every page with the
+// build date claims all 125 changed on every deploy.
+//
+// For generated pages (tag pages, the explorer, the cheat sheet, the home grid) the
+// templates in this file are a content source as real as the JSON: the Jul 30
+// canonical flip lived entirely here and rewrote every one of them. So build.mjs
+// counts for those. Pages under static/ are copied verbatim and track only their own
+// file — the build's one edit to them, the ?v= cache-buster on the stylesheet href,
+// is not a content change and must not re-date the whole site.
+const gitDateCache = new Map();
+
+function gitDate(...relPaths) {
+  const key = relPaths.join("\0");
+  if (gitDateCache.has(key)) return gitDateCache.get(key);
+  let date = null;
+  try {
+    const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...relPaths],
+      { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) date = out;
+  } catch {
+    // No git, not a repo, or a clone too shallow to reach this path's last commit.
+  }
+  gitDateCache.set(key, date);
+  return date;
+}
+
+// Most recent of the given dates, or null when git told us nothing about any of
+// them — callers fall back to LAST_VERIFIED. Staying null rather than substituting
+// here keeps "git had no answer" distinguishable from "git said 2026-07-24".
+// ISO dates sort lexically, so a plain sort is a date sort.
+const newest = (...dates) => dates.filter(Boolean).sort().at(-1) ?? null;
+
+function exampleFiles() {
+  return readdirSync(join(ROOT, "static", "examples"))
+    .filter((f) => f.endsWith(".html") && f !== "index.html").sort();
+}
+
+function lastmodMap(tags) {
+  const m = new Map();
+  const dataPaths = DATA_FILES.map((n) => `data/tags/${n}.json`);
+  // The explorer and cheat sheet are generated wholesale from the tag data; the
+  // home page is a static shell with the same data injected into its grid.
+  const allData = gitDate(...dataPaths);
+  const tpl = gitDate("build.mjs");
+  m.set(`${BASE}/`, newest(gitDate("static/index.html"), allData, tpl));
+  m.set(`${BASE}/tags/`, newest(allData, tpl));
+  m.set(`${BASE}/cheatsheet`, newest(allData, tpl));
+  m.set(`${BASE}/field-guide`, newest(gitDate("static/field-guide.html")));
+  m.set(`${BASE}/examples/`, newest(gitDate("static/examples/index.html")));
+  for (const f of exampleFiles()) {
+    m.set(`${BASE}/examples/${f.replace(/\.html$/, "")}`,
+      newest(gitDate(`static/examples/${f}`)));
+  }
+  for (const t of tags) {
+    m.set(`${BASE}/tags/${t.slug}`, newest(gitDate(tagSource.get(t.slug)), tpl));
+  }
+  return m;
 }
 
 const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -140,7 +210,7 @@ ${items}
       </section>`;
 }
 
-function tagPage(t, tags) {
+function tagPage(t, tags, lastmod) {
   const disp = t.display;
   const name = `&lt;${esc(disp)}&gt;`;
   const desc = `The HTML <${disp}> element: ${t.summary} When to use it, when to `
@@ -152,7 +222,7 @@ function tagPage(t, tags) {
       { "@type": "TechArticle",
         headline: `The HTML <${disp}> element`,
         description: t.summary,
-        dateModified: LAST_VERIFIED,
+        dateModified: lastmod.get(canonical) ?? LAST_VERIFIED,
         mainEntityOfPage: canonical },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "html-tags.com", item: `${BASE}/` },
@@ -266,12 +336,12 @@ function gridMarkup(tags, hrefPrefix, headingLevel) {
   return out.join("\n");
 }
 
-function explorerPage(tags) {
+function explorerPage(tags, lastmod) {
   const jsonld = {
     "@context": "https://schema.org", "@type": "CollectionPage",
     name: "All HTML tags", url: `${BASE}/tags/`,
     description: `Reference pages for all ${tags.length} living HTML elements.`,
-    dateModified: LAST_VERIFIED,
+    dateModified: lastmod.get(`${BASE}/tags/`) ?? LAST_VERIFIED,
   };
   return `${pageHead("All HTML tags, by family · HTML Tags",
     `Reference pages for all ${tags.length} living HTML elements — when to use each, when not to, attributes, live examples, and links to MDN and the spec.`,
@@ -356,15 +426,14 @@ ${SITE_FOOTER}
 `;
 }
 
-function sitemap(tags) {
+function sitemap(tags, lastmod) {
   const urls = [`${BASE}/`, `${BASE}/tags/`, `${BASE}/cheatsheet`, `${BASE}/field-guide`,
     `${BASE}/examples/`];
-  const examples = readdirSync(join(ROOT, "static", "examples"))
-    .filter((f) => f.endsWith(".html") && f !== "index.html").sort();
-  urls.push(...examples.map((f) => `${BASE}/examples/${f.replace(/\.html$/, "")}`));
+  urls.push(...exampleFiles().map((f) => `${BASE}/examples/${f.replace(/\.html$/, "")}`));
   urls.push(...tags.map((t) => `${BASE}/tags/${t.slug}`));
   const entries = urls.map(
-    (u) => `  <url><loc>${u}</loc><lastmod>${LAST_VERIFIED}</lastmod></url>`).join("\n");
+    (u) => `  <url><loc>${u}</loc><lastmod>${lastmod.get(u) ?? LAST_VERIFIED}</lastmod></url>`)
+    .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries}
@@ -413,16 +482,28 @@ function bustCssCache() {
 
 function main() {
   const tags = loadTags();
+  const lastmod = lastmodMap(tags);
+  // A clone too shallow to reach a file's last commit yields no date, and every URL
+  // silently falls back to one frozen constant — the exact bug this replaced. Say so
+  // in the build log rather than shipping a sitemap that claims nothing ever changes.
+  const dated = [...lastmod.values()].filter(Boolean).length;
+  if (dated === 0) {
+    console.warn(`WARNING: no git dates resolved — every <lastmod> fell back to `
+      + `${LAST_VERIFIED}. Is this a shallow clone, or is git missing from the build image?`);
+  }
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, "tags"), { recursive: true });
   cpSync(join(ROOT, "static"), DIST, { recursive: true });
-  for (const t of tags) writeFileSync(join(DIST, "tags", `${t.slug}.html`), tagPage(t, tags));
-  writeFileSync(join(DIST, "tags", "index.html"), explorerPage(tags));
+  for (const t of tags) {
+    writeFileSync(join(DIST, "tags", `${t.slug}.html`), tagPage(t, tags, lastmod));
+  }
+  writeFileSync(join(DIST, "tags", "index.html"), explorerPage(tags, lastmod));
   writeFileSync(join(DIST, "cheatsheet.html"), cheatsheetPage(tags));
-  writeFileSync(join(DIST, "sitemap.xml"), sitemap(tags));
+  writeFileSync(join(DIST, "sitemap.xml"), sitemap(tags, lastmod));
   injectGrid(tags);
   const v = bustCssCache();
-  console.log(`built ${tags.length} tag pages + explorer + cheatsheet + sitemap into dist/ (css v=${v})`);
+  console.log(`built ${tags.length} tag pages + explorer + cheatsheet + sitemap into dist/ `
+    + `(css v=${v}, ${dated}/${lastmod.size} lastmod dates from git)`);
 }
 
 main();
