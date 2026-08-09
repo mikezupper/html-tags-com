@@ -77,17 +77,29 @@ function loadTags() {
 // is not a content change and must not re-date the whole site.
 const gitDateCache = new Map();
 
+function git(...args) {
+  try {
+    return execFileSync("git", args,
+      { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return null; // No git, or not a repo.
+  }
+}
+
+// A shallow clone is worse than no git at all here, and silently so. Its boundary
+// commit has no reachable parent, so git cannot diff against anything and reports
+// EVERY path as last modified by that commit — `git log -1 -- any/file` returns the
+// deploy date. Dates still arrive, all of them wrong in the same direction, which
+// looks exactly like success. Cloudflare Pages clones shallow, so trusting git here
+// stamped all 125 URLs with the build date on every deploy. Refuse the data outright.
+const SHALLOW = git("rev-parse", "--is-shallow-repository") === "true";
+
 function gitDate(...relPaths) {
+  if (SHALLOW) return null;
   const key = relPaths.join("\0");
   if (gitDateCache.has(key)) return gitDateCache.get(key);
-  let date = null;
-  try {
-    const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...relPaths],
-      { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) date = out;
-  } catch {
-    // No git, not a repo, or a clone too shallow to reach this path's last commit.
-  }
+  const out = git("log", "-1", "--format=%cs", "--", ...relPaths);
+  const date = out && /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
   gitDateCache.set(key, date);
   return date;
 }
@@ -488,8 +500,12 @@ function main() {
   // in the build log rather than shipping a sitemap that claims nothing ever changes.
   const dated = [...lastmod.values()].filter(Boolean).length;
   if (dated === 0) {
-    console.warn(`WARNING: no git dates resolved — every <lastmod> fell back to `
-      + `${LAST_VERIFIED}. Is this a shallow clone, or is git missing from the build image?`);
+    console.warn(SHALLOW
+      ? `WARNING: shallow clone — per-page dates are unavailable and every <lastmod> `
+        + `fell back to ${LAST_VERIFIED}. Deepen the clone (git fetch --unshallow) to `
+        + `restore them.`
+      : `WARNING: no git dates resolved — every <lastmod> fell back to ${LAST_VERIFIED}. `
+        + `Is git missing from the build image?`);
   }
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, "tags"), { recursive: true });
