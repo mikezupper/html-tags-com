@@ -7,7 +7,7 @@
  * dist/cheatsheet.html, dist/sitemap.xml, and inject the tag grid into
  * dist/index.html between the TAG-GRID markers.
  *
- * Run: npm run build   (Node >= 22, no dependencies)
+ * Run: pnpm build   (Node >= 22, no dependencies)
  */
 import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
