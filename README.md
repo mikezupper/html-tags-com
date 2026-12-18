@@ -34,17 +34,18 @@ nothing to fetch — it only checks `pnpm-lock.yaml`.
 Deployed by the **Cloudflare Pages GitHub connection** (not GitHub Actions):
 
 - Framework preset: **None**
-- Build command: **`git fetch --unshallow --quiet || true; pnpm build`**
+- Build command: **`pnpm build`**
 - Build output directory: **`dist`**
 - Production branch: **`main`** — every PR gets a preview deployment automatically.
 
-The `git fetch --unshallow` is load-bearing. Sitemap `<lastmod>` comes from each
-page's last commit date, and Pages clones at depth 1 — a shallow clone has no
-parent to diff against, so git reports *every* file as modified by the boundary
-commit and the whole sitemap would claim all 125 pages changed on every deploy.
-The build refuses shallow git data rather than trusting it, so if the fetch ever
-stops working the dates fall back to `LAST_VERIFIED` and the build log says
-`WARNING: shallow clone`. Check there first if `lastmod` looks frozen.
+Sitemap `<lastmod>` comes from each page's last commit date, and Pages clones at
+depth 1 — a shallow clone has no parent to diff against, so git reports *every*
+file as modified by the boundary commit and the whole sitemap would claim all 125
+pages changed on every deploy. So `build.mjs` runs `git fetch --unshallow` itself
+whenever it finds a shallow clone; nothing in the dashboard build command needs to.
+If that fetch fails, the build refuses the shallow data rather than trusting it:
+the dates fall back to `LAST_VERIFIED` and the build log says `WARNING: shallow
+clone`. Check there first if `lastmod` looks frozen.
 
 CI (`validate.yml`) independently builds and validates every generated page against the current [Nu HTML Checker](https://validator.w3.org/nu/); any error **or warning** fails the build.
 
