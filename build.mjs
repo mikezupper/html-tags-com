@@ -92,7 +92,18 @@ function git(...args) {
 // deploy date. Dates still arrive, all of them wrong in the same direction, which
 // looks exactly like success. Cloudflare Pages clones shallow, so trusting git here
 // stamped all 125 URLs with the build date on every deploy. Refuse the data outright.
-const SHALLOW = git("rev-parse", "--is-shallow-repository") === "true";
+//
+// So deepen the clone here instead of relying on the deploy's build command to do
+// it: that command lives in the Cloudflare dashboard, where the fetch was dropped
+// once already and the sitemap froze without any build failing. If the fetch
+// cannot run (no network, no remote), the clone stays shallow and the refusal
+// below still applies.
+const isShallow = () => git("rev-parse", "--is-shallow-repository") === "true";
+if (isShallow()) {
+  console.log("shallow clone — fetching full history for per-page dates");
+  git("fetch", "--unshallow", "--quiet");
+}
+const SHALLOW = isShallow();
 
 function gitDate(...relPaths) {
   if (SHALLOW) return null;
@@ -502,9 +513,8 @@ function main() {
   const dated = [...lastmod.values()].filter(Boolean).length;
   if (dated === 0) {
     console.warn(SHALLOW
-      ? `WARNING: shallow clone — per-page dates are unavailable and every <lastmod> `
-        + `fell back to ${LAST_VERIFIED}. Deepen the clone (git fetch --unshallow) to `
-        + `restore them.`
+      ? `WARNING: shallow clone, and git fetch --unshallow failed — per-page dates `
+        + `are unavailable and every <lastmod> fell back to ${LAST_VERIFIED}.`
       : `WARNING: no git dates resolved — every <lastmod> fell back to ${LAST_VERIFIED}. `
         + `Is git missing from the build image?`);
   }
