@@ -22,22 +22,32 @@
   {
     "slug": "dialog", "display": "dialog", "category": "Interactive",
     "summary": "A dialog box with focus management, top-layer rendering, and Esc-to-close built in.",
-    "use": "showModal() for modals (::backdrop, focus trap, inert background all free); dialog open renders non-modal without any script; forms with method='dialog' close it.",
-    "avoid": "Never rebuild modals from divs and focus-trap libraries — this element is why you don't have to.",
-    "attributes": ["open — visible (non-modal when set by markup)", "closedby — light-dismiss behavior"],
+    "use": "Both forms work without script. Modal: a button with commandfor and command='show-modal' opens it (::backdrop, focus trap, inert background all free) and command='close' closes it. Non-modal: dialog open renders in place and a form with method='dialog' closes it. Name every dialog with aria-labelledby.",
+    "avoid": "Never rebuild modals from divs and focus-trap libraries — this element is why you don't have to. Prefer details when the content is merely collapsible rather than interrupting.",
+    "attributes": ["open — visible (non-modal when set by markup)", "closedby — any (Esc or a click outside) | closerequest (Esc only, the modal default) | none; Baseline since December 2026", "aria-labelledby — names the dialog from its heading"],
     "baseline": "widely", "example": "help-center.html",
-    "snippet": "<dialog open>\n  <p>Scheduled maintenance Sunday 02:00–04:00 UTC.</p>\n  <form method='dialog'>\n    <button>Got it</button>\n  </form>\n</dialog>", "render": true,
+    "snippet": "<button type='button' commandfor='notice' command='show-modal'>Open the notice</button>\n<dialog id='notice' closedby='any' aria-labelledby='notice-h'>\n  <h3 id='notice-h'>Scheduled maintenance</h3>\n  <p>Sunday 02:00–04:00 UTC. Press Esc or click outside to dismiss.</p>\n  <button type='button' commandfor='notice' command='close'>Got it</button>\n</dialog>", "render": true,
     "mdn": "dialog", "spec": "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
   },
   {
     "slug": "geolocation", "display": "geolocation", "category": "Interactive",
     "summary": "A browser-rendered control for sharing the user's location — the browser owns the permission UI.",
-    "use": "Experimentally, for store finders and 'near me' features: listen for its location event and read .position; put a fallback button inside for other browsers.",
-    "avoid": "Chromium-only and experimental — always feature-detect HTMLGeolocationElement and fall back to navigator.geolocation.",
+    "use": "Experimentally, for store finders and 'near me' features: listen for its location event and read .position; put a fallback button inside for other browsers, and set the button language with lang.",
+    "avoid": "Chromium-only (144+) and experimental — always feature-detect HTMLGeolocationElement and fall back to navigator.geolocation. Keep it fully visible and legible (the browser disables an obscured or low-contrast control) and use at most three per page.",
     "attributes": ["autolocate — fetch on render if already permitted", "watch — continuous updates"],
     "baseline": "limited", "example": "field-guide.html",
     "snippet": "<geolocation watch>\n  <button id='geo-fallback' type='button'>Use my location</button>\n</geolocation>", "render": false,
     "mdn": "geolocation", "spec": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/geolocation"
+  },
+  {
+    "slug": "install", "display": "install", "category": "Interactive",
+    "summary": "A browser-rendered button that installs a web app — the browser owns the label and the confirmation UI.",
+    "use": "Experimentally, for a discoverable 'install this app' control: with no attributes it installs the current site via its link rel='manifest'; point manifest at another app to build a catalog. Put fallback instructions between the tags for other browsers.",
+    "avoid": "Chromium-only (158+) and experimental. Pointless on a site that is not an installable PWA, permanently invalid inside an iframe, and — like every permission element — disabled when obscured, clipped, or low-contrast.",
+    "attributes": ["manifest — URL of the web app manifest to install (may be cross-origin)", "manifestId — the app's ID; only with manifest, and only when that manifest has no id"],
+    "baseline": "limited", "example": "field-guide.html",
+    "snippet": "<link rel='manifest' href='/app.webmanifest'>\n\n<install>\n  <p>Install this site from your browser's menu\n     (<a href='/install-instructions/'>show me how</a>).</p>\n</install>", "render": false,
+    "mdn": "install", "spec": "https://wicg.github.io/install-element/#dfn-install"
   },
   {
     "slug": "script", "display": "script", "category": "Scripting",

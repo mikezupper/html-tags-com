@@ -2,3 +2,5 @@
 # paths only, so a rule with a hostname in the source silently never fires.
 /demo /field-guide 301
 /demo.html /field-guide 301
+# <fencedframe> was retired in December 2026 (deprecated; Chrome 156 removed it).
+/tags/fencedframe /tags/ 301

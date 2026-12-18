@@ -108,7 +108,7 @@
       border-inline-start: 3px solid color-mix(in oklch, var(--brand) 35%, var(--rule));
     }
     & main summary { cursor: pointer; font-weight: 600; }
-    & main dialog[open] {
+    & main dialog[open]:not(:modal) {
       position: static;
       inline-size: 100%;
       padding: var(--space);
@@ -117,6 +117,21 @@
       border-radius: var(--radius);
       background: var(--surface-raised);
       color: var(--text);
+    }
+    /* Modal dialogs live in the top layer. The reset zeroes every margin, which
+       would pin a modal to the corner, so restore the auto margin that centers it. */
+    & dialog:modal {
+      margin: auto;
+      max-inline-size: min(36em, calc(100vw - 2 * var(--space)));
+      padding: calc(var(--space) * 1.25);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface-raised);
+      color: var(--text);
+      box-shadow: var(--shadow-2);
+      & > * + * { margin-block-start: 0.8em; }
+      & ul { padding-inline-start: 1.4em; }
+      &::backdrop { background: oklch(15% 0.02 var(--hue) / 0.45); }
     }
     & main :is(fieldset) {
       border: 1px solid var(--rule);
