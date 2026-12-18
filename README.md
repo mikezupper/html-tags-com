@@ -4,7 +4,8 @@
 
 [![Build & Validate](https://github.com/mikezupper/html-tags-com/actions/workflows/validate.yml/badge.svg)](https://github.com/mikezupper/html-tags-com/actions/workflows/validate.yml)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white)
-![Dependencies](https://img.shields.io/badge/npm_dependencies-0-brightgreen)
+![pnpm](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Elements](https://img.shields.io/badge/tag_pages-112-blue)
 ![W3C Validated](https://img.shields.io/badge/Nu_Checker-0_errors_·_0_warnings-brightgreen?logo=w3c&logoColor=white)
 ![License](https://img.shields.io/badge/license-CC_BY_4.0-lightgrey)
@@ -21,17 +22,19 @@
 ## Build
 
 ```bash
-npm run build     # -> dist/
+pnpm build        # -> dist/
 ```
 
-No install step — the build has zero npm dependencies.
+The package manager is [pnpm](https://pnpm.io/), pinned by the `packageManager`
+field in `package.json`. The build has zero dependencies, so `pnpm install` has
+nothing to fetch — it only checks `pnpm-lock.yaml`.
 
 ## Deployment
 
 Deployed by the **Cloudflare Pages GitHub connection** (not GitHub Actions):
 
 - Framework preset: **None**
-- Build command: **`git fetch --unshallow --quiet || true; npm run build`**
+- Build command: **`git fetch --unshallow --quiet || true; pnpm build`**
 - Build output directory: **`dist`**
 - Production branch: **`main`** — every PR gets a preview deployment automatically.
 
@@ -48,7 +51,7 @@ CI (`validate.yml`) independently builds and validates every generated page agai
 ## Editing tag content
 
 1. Edit the relevant `data/tags/<family>.json`.
-2. `npm run build` and open `dist/tags/<tag>.html` to check it.
+2. `pnpm build` and open `dist/tags/<tag>.html` to check it.
 3. Open a PR — CI validates, Cloudflare builds a preview.
 
 ## Related
