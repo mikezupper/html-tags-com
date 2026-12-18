@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-validate:
-    name: npm run build + Nu HTML Checker (0 errors, 0 warnings)
+    name: pnpm build + Nu HTML Checker (0 errors, 0 warnings)
     runs-on: ubuntu-latest
     services:
       vnu:
@@ -26,12 +26,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 26
 
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
       - name: Build
-        run: npm run build
+        run: pnpm build
 
       - name: Wait for the checker to come up
         run: |
