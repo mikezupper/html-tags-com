@@ -3,7 +3,7 @@
 > The reference for modern semantic HTML — every living element with when-to-use guidance, honest when-not-to warnings, live examples, Baseline support status, and links to MDN and the WHATWG spec.
 
 [![Build & Validate](https://github.com/mikezupper/html-tags-com/actions/workflows/validate.yml/badge.svg)](https://github.com/mikezupper/html-tags-com/actions/workflows/validate.yml)
-![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
+![Node](https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/npm_dependencies-0-brightgreen)
 ![Elements](https://img.shields.io/badge/tag_pages-112-blue)
 ![W3C Validated](https://img.shields.io/badge/Nu_Checker-0_errors_·_0_warnings-brightgreen?logo=w3c&logoColor=white)
@@ -14,7 +14,7 @@
 | Path | What it is |
 |---|---|
 | `data/tags/*.json` | **The source of truth** — one file per element family; each entry holds a tag's summary, when-to-use / when-not guidance, attributes, Baseline status, snippet, and MDN + spec links. |
-| `build.mjs` | The generator (Node ≥ 20, zero dependencies). Cleans `dist/`, copies `static/`, generates the 112 tag pages, the explorer, the cheat sheet, and `sitemap.xml`, and injects the tag grid into the landing page. |
+| `build.mjs` | The generator (Node ≥ 22, zero dependencies). Cleans `dist/`, copies `static/`, generates the 112 tag pages, the explorer, the cheat sheet, and `sitemap.xml`, and injects the tag grid into the landing page. |
 | `static/` | Handwritten pages copied verbatim into the build: the landing template, the field guide (`field-guide.html`), the eight styled examples, the design system stylesheets, `robots.txt`, `404.html`, `_headers`. |
 | `dist/` | Build output (gitignored). What Cloudflare Pages serves. |
 

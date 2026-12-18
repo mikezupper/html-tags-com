@@ -7,7 +7,7 @@
  * dist/cheatsheet.html, dist/sitemap.xml, and inject the tag grid into
  * dist/index.html between the TAG-GRID markers.
  *
- * Run: npm run build   (Node >= 20, no dependencies)
+ * Run: npm run build   (Node >= 22, no dependencies)
  */
 import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -18,7 +18,7 @@ import { execFileSync } from "node:child_process";
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, "dist");
 const BASE = "https://html-tags.com";
-const LAST_VERIFIED = "2026-07-24";
+const LAST_VERIFIED = "2026-12-18";
 const REPO = "https://github.com/mikezupper/html-tags-com";
 const SKILL_REPO = "https://github.com/mikezupper/semantic-html-skill";
 
@@ -381,8 +381,9 @@ ${primaryNav("../", "tags")}
         </hgroup>
       </header>
 ${gridMarkup(tags, "", 2)}
-      <p>Looking for <code>&lt;center&gt;</code>, <code>&lt;font&gt;</code>, or
-      <code>&lt;marquee&gt;</code>? They are deprecated and deliberately absent —
+      <p>Looking for <code>&lt;center&gt;</code>, <code>&lt;font&gt;</code>,
+      <code>&lt;marquee&gt;</code>, or <code>&lt;fencedframe&gt;</code> (retired in
+      2026)? They are deprecated and deliberately absent —
       see <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements#obsolete_and_deprecated_elements" rel="external">MDN's obsolete elements list</a>
       for what replaced them.</p>
     </article>

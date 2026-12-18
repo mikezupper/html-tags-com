@@ -22,13 +22,13 @@ jobs:
       # Full history: sitemap <lastmod> comes from each page's last commit date, and
       # the default depth-1 clone cannot see them, so CI would build a sitemap
       # unlike the deployed one.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Build
         run: npm run build

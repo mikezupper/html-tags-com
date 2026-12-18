@@ -138,15 +138,5 @@
     "baseline": "widely", "example": null,
     "snippet": "<canvas width='320' height='160'>\n  <p>Fallback: your browser can't render the chart; the data is in the table below.</p>\n</canvas>", "render": false,
     "mdn": "canvas", "spec": "https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-element"
-  },
-  {
-    "slug": "fencedframe", "display": "fencedframe", "category": "Media & embedded content",
-    "summary": "An iframe variant with the communication channel cut — the embedder can load content but never learn what was shown.",
-    "use": "Privacy Sandbox ad slots chosen by Protected Audience auctions or Shared Storage; the config is set via JavaScript, never a URL.",
-    "avoid": "Chromium-only and experimental; for any general embedding use iframe.",
-    "attributes": ["width / height", "allow — Privacy Sandbox policies only", "title — accessible name"],
-    "baseline": "limited", "example": "field-guide.html",
-    "snippet": "<fencedframe width='640' height='320' title='Advertisement, selected privately'></fencedframe>", "render": false,
-    "mdn": "fencedframe", "spec": "https://wicg.github.io/fenced-frame/#the-fencedframe-element"
   }
 ]

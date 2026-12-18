@@ -34,7 +34,7 @@
     "summary": "A button — focusable, keyboard-activatable, screen-reader-announced, for free.",
     "use": "Always with an explicit type: submit, reset, or button; also the invoker for popovers via popovertarget and commands via commandfor.",
     "avoid": "Never a div or a with onclick pretending to be a button; never omit type inside forms (default is submit).",
-    "attributes": ["type — submit | reset | button", "popovertarget — opens/closes a popover", "disabled", "form — associate with a form by id"],
+    "attributes": ["type — submit | reset | button", "popovertarget — opens/closes a popover (popover, popover='hint', or popover='manual')", "commandfor / command — invoke another element without script: show-modal, close, show-popover, hide-popover, toggle-popover", "disabled", "form — associate with a form by id"],
     "baseline": "widely", "example": "help-center.html",
     "snippet": "<button type='button' popovertarget='hint'>What does this mean?</button>\n<div id='hint' popover><p>A popover, no JavaScript involved.</p></div>", "render": true,
     "mdn": "button", "spec": "https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element"
@@ -53,7 +53,7 @@
     "slug": "selectedcontent", "display": "selectedcontent", "category": "Forms",
     "summary": "Mirrors the chosen option's content into a customizable select's closed button.",
     "use": "Inside a button that is the first child of select, activated by CSS appearance: base-select — enables rich styled selects with native behavior.",
-    "avoid": "Experimental and Chromium-first; frameworks re-rendering option content won't auto-update the mirrored clone.",
+    "avoid": "Not yet Baseline: Chromium 135+ and Safari 27+ support it, Firefox does not — where unsupported it degrades to an ordinary native select, so it is safe as progressive enhancement. Frameworks re-rendering option content won't auto-update the mirrored clone.",
     "attributes": [],
     "baseline": "limited", "example": "field-guide.html",
     "snippet": "<select>\n  <button>\n    <selectedcontent></selectedcontent>\n  </button>\n  <option>🍎 Apple</option>\n  <option>🍊 Orange</option>\n</select>", "render": false,
